@@ -1,57 +1,312 @@
-<!doctype html>
-<html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Einfach Getolgt | Gästebuch-Verwaltung</title>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+
+<title>Einfach Getolgt | Administration</title>
+
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#151329;color:#f7eacb;font-family:Verdana,Geneva,sans-serif;background-image:radial-gradient(ellipse at top,#353052 0%,#151329 65%)}main{width:min(540px,calc(100% - 28px));margin:8vh auto 30px;border:5px solid #6b547e;box-shadow:0 0 0 5px #241a36,0 16px 0 #0c0b1a,0 28px 55px #0009;background:#28213b;padding:30px}h1{font-size:1.6rem;color:#ffd88e;text-shadow:3px 3px #4c2b56;margin:0 0 8px}p{line-height:1.55}small{color:#d5c6e4}.badge{display:inline-block;background:#49345d;color:#ffe3a6;padding:6px 10px;margin-bottom:18px;letter-spacing:.09em;font-size:.75rem}label{display:block;font-size:.9rem;margin:16px 0 6px}input{display:block;width:100%;padding:13px;background:#171327;border:2px solid #927da5;border-radius:0;color:white;font:inherit}input:focus{outline:2px solid #f2cb7b;outline-offset:2px}button{border:0;background:#e4b46b;color:#221629;font-weight:bold;padding:13px 18px;margin-top:20px;cursor:pointer;box-shadow:4px 4px #0d0b18}button:disabled{opacity:.5;cursor:wait}.secondary{background:#8573a4;color:white}#message{white-space:pre-wrap;margin-top:20px;line-height:1.5;min-height:25px}#message.error{color:#ffb7a8}#message.ok{color:#b9f5bd}.hidden{display:none}a{color:#ffd88e}footer{margin-top:28px;font-size:.8rem;color:#bfb0d0}
-</style></head><body><main>
-<div class="badge">✦ VERWALTUNG ✦</div><h1>📖 Magisches Gästebuch</h1><p>Nur für die Verwaltung von <strong>Einfach Getolgt</strong>.</p>
-<section id="login">
-<label for="key">Supabase Publishable Key / anon public key</label><input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_… oder eyJ…" required>
-<small>Einmalig aus Supabase → Project Settings → API Keys. Nur den öffentlichen Schlüssel verwenden, niemals secret/service_role.</small>
-<label for="email">Administrator-E-Mail</label><input id="email" type="email" autocomplete="username" value="talkan2001@gmx.de" required>
-<label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required>
-<button id="signIn">🔐 Anmelden und prüfen</button>
-</section>
-<section id="loggedIn" class="hidden"><p id="identity"></p><p>Dein Login wurde geprüft. Die Moderationsoberfläche folgt im nächsten Schritt.</p><button id="signOut" class="secondary">🚪 Abmelden</button></section>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #151329;
+  color: #f7eacb;
+  font-family: Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+main {
+  width: 90%;
+  max-width: 480px;
+  background: #28213b;
+  border: 5px solid #6b547e;
+  padding: 30px;
+  box-shadow: 8px 8px 0 #0c0b1a;
+}
+
+h1 {
+  color: #ffd88e;
+  font-size: 25px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  background: #171327;
+  border: 2px solid #927da5;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  margin-top: 25px;
+  padding: 14px;
+  width: 100%;
+  background: #e4b46b;
+  color: #221629;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#message {
+  margin-top: 25px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #ff9999;
+}
+
+.success {
+  color: #aaffaa;
+}
+
+.hidden {
+  display: none;
+}
+
+a {
+  color: #ffd88e;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<h1>📖 Magisches Gästebuch</h1>
+
+<p>🔐 Administratorbereich von Einfach Getolgt</p>
+
+<div id="login">
+
+<label for="email">E-Mail-Adresse</label>
+
+<input
+  id="email"
+  type="email"
+  value="talkan2001@gmx.de"
+  autocomplete="username"
+>
+
+<label for="password">Passwort</label>
+
+<input
+  id="password"
+  type="password"
+  autocomplete="current-password"
+>
+
+<button id="loginButton" onclick="login()">
+  🔐 Anmelden
+</button>
+
+</div>
+
+<div id="admin" class="hidden">
+
+<p id="welcome"></p>
+
+<p>✅ Du bist als Administrator angemeldet.</p>
+
+<button onclick="logout()">
+  🚪 Abmelden
+</button>
+
+</div>
+
 <div id="message" role="status" aria-live="polite"></div>
-<footer>Die Seite enthält keine geheimen Supabase-Schlüssel. Dein Passwort wird nicht gespeichert. <br><a href="./welt.html">← Zurück zur Welt</a></footer>
+
+<p style="margin-top:30px;font-size:12px;">
+<a href="welt.html">← Zurück zur Website</a>
+</p>
+
 </main>
+
 <script>
-(()=>{'use strict';
-const BASE='https://rqpjbnmqbtsdqjpqsjiu.supabase.co';
-const $=id=>document.getElementById(id);
-const msg=(text,kind='')=>{ $('message').textContent=text; $('message').className=kind; };
-const keyStore='getolgt-public-supabase-key';
-$('key').value=localStorage.getItem(keyStore)||'';
-let accessToken=null;
-$('signIn').addEventListener('click',async()=>{
-  const key=$('key').value.trim(),email=$('email').value.trim(),password=$('password').value;
-  if(!key||!email||!password){msg('Bitte alle Felder ausfüllen.','error');return;}
-  $('signIn').disabled=true;msg('Anmeldung wird geprüft …');
-  try{
-    const auth=await fetch(BASE+'/auth/v1/token?grant_type=password',{
-      method:'POST',headers:{'apikey':key,'Content-Type':'application/json'},
-      body:JSON.stringify({email,password}),cache:'no-store'});
-    const authData=await auth.json();
-    if(!auth.ok||!authData.access_token)throw Error('Anmeldung fehlgeschlagen. Bitte E-Mail, Passwort und öffentlichen API-Key prüfen.');
-    const token=authData.access_token;
-    const check=await fetch(BASE+'/functions/v1/guestbook-admin?action=me',{
-      headers:{'Authorization':'Bearer '+token,'apikey':key},cache:'no-store'});
-    const result=await check.json();
-    if(!check.ok||result.admin!==true)throw Error('Login möglich, aber Administratorprüfung fehlgeschlagen ('+check.status+'): '+(result.error||result.message||'Unbekannter Fehler'));
-    accessToken=token;
-    localStorage.setItem(keyStore,key);
-    $('password').value='';$('login').classList.add('hidden');$('loggedIn').classList.remove('hidden');
-    $('identity').textContent='Angemeldet als '+(result.email||email);
-    msg('✅ Administratorberechtigung erfolgreich geprüft.','ok');
-  }catch(e){msg(e instanceof Error?e.message:'Verbindungsfehler','error');}
-  finally{$('signIn').disabled=false;}
+
+const SUPABASE_URL =
+  "https://rqpjbnmqbtsdqjpqsjiu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_UuZ1ReToYDy7FkPhbrdSZQ_LYeC2Q6w";
+
+let accessToken = null;
+
+function showMessage(text, type = "") {
+  const element = document.getElementById("message");
+  element.textContent = text;
+  element.className = type;
+}
+
+async function login() {
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  const button =
+    document.getElementById("loginButton");
+
+  if (!email || !password) {
+    showMessage("Bitte E-Mail und Passwort eingeben.", "error");
+    return;
+  }
+
+  button.disabled = true;
+
+  showMessage("Anmeldung wird überprüft ...");
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL + "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          email: email,
+          password: password
+        }),
+
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.access_token) {
+
+      const errorCode =
+        data.error_code ||
+        data.code ||
+        data.error ||
+        "unknown";
+
+      const errorMessage =
+        data.msg ||
+        data.error_description ||
+        data.message ||
+        "Keine weiteren Informationen";
+
+      throw new Error(
+        "Supabase Auth HTTP " + response.status +
+        " | " + errorCode +
+        " | " + errorMessage
+      );
+    }
+
+    const token = data.access_token;
+
+    showMessage("Login erfolgreich. Administratorrechte werden geprüft ...");
+
+    const adminResponse = await fetch(
+      SUPABASE_URL + "/functions/v1/guestbook-admin?action=me",
+      {
+        method: "GET",
+
+        headers: {
+          "Authorization": "Bearer " + token,
+          "apikey": SUPABASE_KEY
+        },
+
+        cache: "no-store"
+      }
+    );
+
+    const adminData = await adminResponse.json();
+
+    if (!adminResponse.ok || adminData.admin !== true) {
+
+      throw new Error(
+        "Administratorprüfung fehlgeschlagen. HTTP " +
+        adminResponse.status +
+        " | " +
+        (adminData.error || adminData.message || "Unbekannter Fehler")
+      );
+    }
+
+    accessToken = token;
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("login").classList.add("hidden");
+
+    document.getElementById("admin").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+      "Willkommen, " + (adminData.email || email);
+
+    showMessage(
+      "Administratorberechtigung erfolgreich bestätigt!",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      error.message || "Unbekannter Verbindungsfehler",
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+}
+
+function logout() {
+
+  accessToken = null;
+
+  document.getElementById("admin").classList.add("hidden");
+
+  document.getElementById("login").classList.remove("hidden");
+
+  document.getElementById("password").value = "";
+
+  showMessage("Du bist abgemeldet.");
+
+}
+
+window.addEventListener("pagehide", () => {
+  accessToken = null;
 });
-$('signOut').addEventListener('click',()=>{
-  accessToken=null;
-  $('loggedIn').classList.add('hidden');$('login').classList.remove('hidden');
-  $('password').value='';msg('Abgemeldet.');
-});
-window.addEventListener('pagehide',()=>{accessToken=null;});
-})();
-</script></body></html>
+
+</script>
+
+</body>
+</html>
